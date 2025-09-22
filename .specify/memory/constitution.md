@@ -1,50 +1,55 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+<!--
+Sync Impact Report:
+Version change: 1.0.0 → 1.1.0
+Modified principles: IV. Performance-First Architecture (expanded mobile-first requirements)
+Added sections: VI. Mobile-First Design (NON-NEGOTIABLE) - new principle
+Removed sections: N/A
+Templates requiring updates: ✅ Updated .specify/templates/plan-template.md
+Follow-up TODOs: None
+-->
+
+# Simple Trello Constitution
 
 ## Core Principles
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+### I. TypeScript-First
+All code MUST be written in TypeScript with strict type checking enabled. No `any` types permitted except for third-party library integration where types are unavailable. Type definitions MUST be comprehensive and all functions MUST have explicit return types.
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+### II. SEO Optimization (NON-NEGOTIABLE)
+Every page MUST implement proper SEO fundamentals: semantic HTML structure, meta tags, Open Graph tags, structured data (JSON-LD), and accessibility standards (WCAG 2.1 AA). Core Web Vitals MUST meet Google's thresholds: LCP <2.5s, FID <100ms, CLS <0.1.
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+### III. Next.js App Router
+Application MUST use Next.js 14+ App Router with server components as the default. Client components MUST be explicitly marked with 'use client' and used only when necessary for interactivity. File-system routing MUST follow Next.js conventions.
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+### IV. Performance-First Architecture
+Code MUST prioritize performance: automatic code splitting, image optimization via next/image, lazy loading for non-critical components, and bundle size monitoring. JavaScript bundles MUST remain under 250KB initial load.
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+### V. Minimal Dependencies
+Dependencies MUST be justified and minimal. Each new dependency MUST solve a specific problem that cannot be reasonably implemented in-house. Prefer Next.js built-in solutions over third-party libraries where possible.
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+### VI. Mobile-First Design (NON-NEGOTIABLE)
+Application MUST be designed mobile-first and ALWAYS responsive across all devices. All layouts, components, and interactions MUST work seamlessly on mobile devices before desktop considerations. CSS breakpoints MUST follow mobile-first methodology (min-width, not max-width). Touch targets MUST be minimum 44px. Mobile usability testing is mandatory for every feature.
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+## Development Standards
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+Application MUST implement responsive design with mobile-first approach using CSS modules or Tailwind CSS. Dark mode support is required. All interactive elements MUST have proper focus states and keyboard navigation.
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+Error boundaries MUST be implemented for component isolation. Loading states MUST be implemented for all async operations. Environment variables MUST be properly typed and validated.
+
+## Quality Gates
+
+Every feature MUST include:
+- TypeScript compilation without errors
+- ESLint and Prettier formatting
+- Lighthouse score >90 for Performance, Accessibility, Best Practices, and SEO
+- Mobile-first responsive design verification across all breakpoints (320px to 1920px+)
+- Touch interaction testing on mobile devices
+- Meta tag validation for social sharing
 
 ## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+This constitution supersedes all other development practices. Code reviews MUST verify compliance with all principles. Performance regressions MUST be justified or rejected. Dependencies MUST be approved based on minimal dependency principle. Mobile-first design violations are grounds for immediate feature rejection.
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+Use CLAUDE.md for development guidance and context-specific implementation details.
+
+**Version**: 1.1.0 | **Ratified**: 2025-09-22 | **Last Amended**: 2025-09-22

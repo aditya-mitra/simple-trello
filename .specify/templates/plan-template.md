@@ -47,7 +47,37 @@
 ## Constitution Check
 *GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
 
-[Gates determined based on constitution file]
+**TypeScript-First Compliance:**
+- [ ] All code will use TypeScript with strict mode enabled
+- [ ] No `any` types except for third-party integrations
+- [ ] All functions have explicit return types
+
+**SEO Optimization Requirements:**
+- [ ] Meta tags, Open Graph, and structured data implementation planned
+- [ ] Semantic HTML structure defined
+- [ ] Core Web Vitals targets identified (LCP <2.5s, FID <100ms, CLS <0.1)
+- [ ] Accessibility compliance (WCAG 2.1 AA) planned
+
+**Next.js App Router Compliance:**
+- [ ] Using Next.js 14+ App Router architecture
+- [ ] Server components as default, client components minimized
+- [ ] File-system routing follows Next.js conventions
+
+**Performance Requirements:**
+- [ ] Bundle size budget defined (<250KB initial load)
+- [ ] Image optimization via next/image planned
+- [ ] Code splitting and lazy loading strategy defined
+
+**Minimal Dependencies:**
+- [ ] Each dependency justified and documented
+- [ ] Next.js built-in solutions preferred over third-party libraries
+
+**Mobile-First Design (NON-NEGOTIABLE):**
+- [ ] All layouts designed mobile-first (320px+ screens)
+- [ ] CSS breakpoints use min-width methodology
+- [ ] Touch targets are minimum 44px
+- [ ] Mobile usability testing planned for every feature
+- [ ] Responsive design verification across all breakpoints (320px to 1920px+)
 
 ## Project Structure
 

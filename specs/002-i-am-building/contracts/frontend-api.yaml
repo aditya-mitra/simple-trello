@@ -1,0 +1,334 @@
+openapi: 3.0.3
+info:
+  title: Frontend API Contracts
+  description: Internal API contracts for the Simplified Trello Todo List Viewer frontend
+  version: 1.0.0
+
+paths:
+  /api/user/username:
+    get:
+      summary: Get stored username
+      description: Retrieve username from localStorage
+      responses:
+        '200':
+          description: Username retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  username:
+                    type: string
+                    nullable: true
+        '500':
+          description: localStorage access error
+
+    post:
+      summary: Store username
+      description: Save username to localStorage
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                username:
+                  type: string
+              required:
+                - username
+      responses:
+        '200':
+          description: Username stored successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+        '400':
+          description: Invalid username format
+        '500':
+          description: localStorage access error
+
+  /api/todos:
+    get:
+      summary: Get todos for user
+      description: Fetch all todos for the stored user from Trello API
+      responses:
+        '200':
+          description: Todos retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  todos:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Todo'
+                  lastUpdated:
+                    type: string
+                    format: date-time
+        '400':
+          description: No username stored
+        '404':
+          description: User or board not found
+        '401':
+          description: Invalid Trello API credentials
+        '429':
+          description: Rate limit exceeded
+        '500':
+          description: Server error
+
+  /api/todos/{todoId}:
+    put:
+      summary: Update todo
+      description: Update todo properties (complete status, name, description, due date)
+      parameters:
+        - name: todoId
+          in: path
+          required: true
+          schema:
+            type: string
+          description: Todo ID
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                desc:
+                  type: string
+                  nullable: true
+                due:
+                  type: string
+                  format: date-time
+                  nullable: true
+                dueComplete:
+                  type: boolean
+                closed:
+                  type: boolean
+      responses:
+        '200':
+          description: Todo updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Todo'
+        '400':
+          description: Invalid request data
+        '404':
+          description: Todo not found
+        '401':
+          description: Invalid Trello API credentials
+        '500':
+          description: Server error
+
+  /api/todos/{todoId}/checklists/{checklistId}/items/{itemId}:
+    put:
+      summary: Update checklist item
+      description: Toggle checklist item completion status
+      parameters:
+        - name: todoId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: checklistId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: itemId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                state:
+                  type: string
+                  enum: [incomplete, complete]
+              required:
+                - state
+      responses:
+        '200':
+          description: Checklist item updated successfully
+        '404':
+          description: Item not found
+        '401':
+          description: Invalid Trello API credentials
+        '500':
+          description: Server error
+
+components:
+  schemas:
+    Todo:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        desc:
+          type: string
+          nullable: true
+        due:
+          type: string
+          format: date-time
+          nullable: true
+        dueComplete:
+          type: boolean
+        closed:
+          type: boolean
+        url:
+          type: string
+        shortUrl:
+          type: string
+        pos:
+          type: number
+        labels:
+          type: array
+          items:
+            $ref: '#/components/schemas/Label'
+        checklists:
+          type: array
+          items:
+            $ref: '#/components/schemas/Checklist'
+        members:
+          type: array
+          items:
+            $ref: '#/components/schemas/Member'
+        badges:
+          $ref: '#/components/schemas/Badges'
+        idBoard:
+          type: string
+        idList:
+          type: string
+        dateLastActivity:
+          type: string
+          format: date-time
+        shortLink:
+          type: string
+      required:
+        - id
+        - name
+        - closed
+        - url
+        - pos
+
+    Label:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        color:
+          type: string
+        uses:
+          type: number
+      required:
+        - id
+        - color
+
+    Checklist:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        pos:
+          type: number
+        checkItems:
+          type: array
+          items:
+            $ref: '#/components/schemas/CheckItem'
+      required:
+        - id
+        - name
+
+    CheckItem:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        pos:
+          type: number
+        state:
+          type: string
+          enum: [incomplete, complete]
+      required:
+        - id
+        - name
+        - state
+
+    Member:
+      type: object
+      properties:
+        id:
+          type: string
+        avatarUrl:
+          type: string
+          nullable: true
+        fullName:
+          type: string
+        initials:
+          type: string
+        username:
+          type: string
+      required:
+        - id
+        - fullName
+        - username
+
+    Badges:
+      type: object
+      properties:
+        votes:
+          type: number
+        checkItems:
+          type: number
+        checkItemsChecked:
+          type: number
+        comments:
+          type: number
+        attachments:
+          type: number
+        description:
+          type: boolean
+        due:
+          type: string
+          format: date-time
+          nullable: true
+        dueComplete:
+          type: boolean
+
+    Error:
+      type: object
+      properties:
+        error:
+          type: string
+          description: Error message
+        code:
+          type: string
+          description: Error code
+        details:
+          type: object
+          description: Additional error details
+      required:
+        - error

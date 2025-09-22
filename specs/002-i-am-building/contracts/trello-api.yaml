@@ -1,0 +1,353 @@
+openapi: 3.0.3
+info:
+  title: Trello API Integration
+  description: API contracts for Trello integration in Simplified Todo List Viewer
+  version: 1.0.0
+servers:
+  - url: https://api.trello.com/1
+    description: Trello REST API v1
+
+paths:
+  /members/{username}/boards:
+    get:
+      summary: Get user boards
+      description: Retrieve boards for a specific Trello user
+      parameters:
+        - name: username
+          in: path
+          required: true
+          schema:
+            type: string
+          description: Trello username
+        - name: key
+          in: query
+          required: true
+          schema:
+            type: string
+          description: API key
+      responses:
+        '200':
+          description: Successfully retrieved boards
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Board'
+        '404':
+          description: User not found
+        '401':
+          description: Invalid API key
+
+  /boards/{boardId}/cards:
+    get:
+      summary: Get board cards
+      description: Retrieve all cards from a specific board
+      parameters:
+        - name: boardId
+          in: path
+          required: true
+          schema:
+            type: string
+          description: Board ID
+        - name: key
+          in: query
+          required: true
+          schema:
+            type: string
+          description: API key
+        - name: fields
+          in: query
+          required: false
+          schema:
+            type: string
+            default: "all"
+          description: Card fields to include
+        - name: checklists
+          in: query
+          required: false
+          schema:
+            type: string
+            default: "all"
+          description: Include checklists
+        - name: members
+          in: query
+          required: false
+          schema:
+            type: string
+            default: "true"
+          description: Include members
+      responses:
+        '200':
+          description: Successfully retrieved cards
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Card'
+        '404':
+          description: Board not found
+        '401':
+          description: Invalid API key
+
+  /cards/{cardId}:
+    put:
+      summary: Update card
+      description: Update card properties (name, description, due date, completion status)
+      parameters:
+        - name: cardId
+          in: path
+          required: true
+          schema:
+            type: string
+          description: Card ID
+        - name: key
+          in: query
+          required: true
+          schema:
+            type: string
+          description: API key
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  description: Card name
+                desc:
+                  type: string
+                  description: Card description
+                due:
+                  type: string
+                  format: date-time
+                  description: Due date in ISO format
+                dueComplete:
+                  type: boolean
+                  description: Mark due date as complete
+                closed:
+                  type: boolean
+                  description: Archive card
+      responses:
+        '200':
+          description: Card updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Card'
+        '400':
+          description: Invalid request data
+        '404':
+          description: Card not found
+        '401':
+          description: Invalid API key
+
+components:
+  schemas:
+    Board:
+      type: object
+      properties:
+        id:
+          type: string
+          description: Board ID
+        name:
+          type: string
+          description: Board name
+        desc:
+          type: string
+          description: Board description
+        closed:
+          type: boolean
+          description: Whether board is closed
+        url:
+          type: string
+          description: Board URL
+        shortUrl:
+          type: string
+          description: Shortened board URL
+      required:
+        - id
+        - name
+
+    Card:
+      type: object
+      properties:
+        id:
+          type: string
+          description: Card ID
+        name:
+          type: string
+          description: Card title
+        desc:
+          type: string
+          nullable: true
+          description: Card description
+        due:
+          type: string
+          format: date-time
+          nullable: true
+          description: Due date
+        dueComplete:
+          type: boolean
+          description: Whether due date is complete
+        closed:
+          type: boolean
+          description: Whether card is archived
+        url:
+          type: string
+          description: Card URL
+        shortUrl:
+          type: string
+          description: Shortened card URL
+        pos:
+          type: number
+          description: Position in list
+        labels:
+          type: array
+          items:
+            $ref: '#/components/schemas/Label'
+        checklists:
+          type: array
+          items:
+            $ref: '#/components/schemas/Checklist'
+        members:
+          type: array
+          items:
+            $ref: '#/components/schemas/Member'
+        badges:
+          $ref: '#/components/schemas/Badges'
+        idBoard:
+          type: string
+          description: Board ID
+        idList:
+          type: string
+          description: List ID
+        dateLastActivity:
+          type: string
+          format: date-time
+          description: Last activity date
+        shortLink:
+          type: string
+          description: Short link identifier
+      required:
+        - id
+        - name
+        - closed
+        - url
+        - pos
+        - idBoard
+        - idList
+
+    Label:
+      type: object
+      properties:
+        id:
+          type: string
+        idBoard:
+          type: string
+        name:
+          type: string
+        color:
+          type: string
+        uses:
+          type: number
+      required:
+        - id
+        - color
+
+    Checklist:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        pos:
+          type: number
+        checkItems:
+          type: array
+          items:
+            $ref: '#/components/schemas/CheckItem'
+      required:
+        - id
+        - name
+
+    CheckItem:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        pos:
+          type: number
+        state:
+          type: string
+          enum: [incomplete, complete]
+      required:
+        - id
+        - name
+        - state
+
+    Member:
+      type: object
+      properties:
+        id:
+          type: string
+        avatarHash:
+          type: string
+          nullable: true
+        avatarUrl:
+          type: string
+          nullable: true
+        fullName:
+          type: string
+        initials:
+          type: string
+        username:
+          type: string
+      required:
+        - id
+        - fullName
+        - username
+
+    Badges:
+      type: object
+      properties:
+        votes:
+          type: number
+        viewingMemberVoted:
+          type: boolean
+        subscribed:
+          type: boolean
+        fogbugz:
+          type: string
+        checkItems:
+          type: number
+        checkItemsChecked:
+          type: number
+        comments:
+          type: number
+        attachments:
+          type: number
+        description:
+          type: boolean
+        due:
+          type: string
+          format: date-time
+          nullable: true
+        dueComplete:
+          type: boolean
+
+  securitySchemes:
+    ApiKey:
+      type: apiKey
+      in: query
+      name: key
+      description: Trello API key
+
+security:
+  - ApiKey: []
