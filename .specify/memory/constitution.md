@@ -1,50 +1,58 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+<!--
+Sync Impact Report:
+Version change: 1.0.0 → 1.1.0
+Modified principles:
+- IV. Simple Technology Stack → Frontend-Only Stack
+- New VI. Browser-First Architecture
+Added sections: Frontend-Only Stack, Browser-First Architecture
+Removed sections: None
+Templates requiring updates: ⚠ plan-template.md, tasks-template.md need frontend focus
+Follow-up TODOs: None
+-->
+
+# Simple Trello Constitution
 
 ## Core Principles
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+### I. TypeScript First
+All application code MUST be written in TypeScript. JavaScript files are prohibited except for configuration files where TypeScript is not feasible. Type definitions MUST be explicit for all public interfaces, function parameters, and return values.
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+### II. Request Logging
+All incoming requests MUST be logged with sufficient detail for debugging. Each log entry MUST include: timestamp, HTTP method, URL path, response status, and response time. Request/response bodies MAY be logged for non-sensitive data during development.
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+### III. No Testing or Linting (Proof-of-Concept)
+This project explicitly excludes automated testing and linting to maintain simplicity for proof-of-concept development. Code quality relies on manual review and simplicity of implementation rather than tooling enforcement.
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+### IV. Frontend-Only Stack
+This is a browser-based application with NO custom backend components. All data persistence MUST use browser-native storage (localStorage, sessionStorage, or IndexedDB). External APIs may be used if needed, but no custom server-side code is allowed.
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+### V. Proof-of-Concept Focus
+All development decisions MUST prioritize rapid prototyping and core functionality demonstration over production readiness. Features should be implemented in the most direct way possible, with minimal abstraction layers or future-proofing.
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+### VI. Browser-First Architecture
+The application MUST run entirely in the browser without requiring any server setup. All functionality MUST be achievable through client-side JavaScript/TypeScript. The application should work when opened directly from the filesystem (file:// protocol).
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+## Technology Requirements
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+Technology stack MUST remain minimal and browser-focused:
+- Runtime: Browser-native JavaScript/TypeScript (no Node.js server)
+- Frontend: Vanilla JavaScript/TypeScript or minimal framework (React/Vue only if justified)
+- Storage: Browser-native storage APIs (localStorage, sessionStorage, IndexedDB)
+- Build tooling: TypeScript compiler only, no complex bundlers or build processes
+- Deployment: Static files that can be served from any web server or file system
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+## Development Workflow
+
+Development follows a streamlined approach:
+- Direct implementation without test-driven development
+- Manual testing through browser interaction and console debugging
+- Code review focuses on simplicity and adherence to core principles
+- Deployment is static file copying to any web server or opening files directly
 
 ## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+This constitution governs all development decisions for the Simple Trello proof-of-concept project. Any changes to core principles require explicit justification and documentation of the reasoning.
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+All development work MUST verify compliance with these principles before implementation. Complexity MUST be justified against the proof-of-concept goals.
+
+**Version**: 1.1.0 | **Ratified**: 2025-09-23 | **Last Amended**: 2025-09-23
