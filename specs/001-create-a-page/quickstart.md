@@ -163,7 +163,7 @@ npx tsc --noEmit
 - Open browser Developer Tools (F12)
 - Check Console tab for API request/response logs
 - Network tab shows Trello API calls with timing
-- Application tab shows sessionStorage contents
+- Application tab shows localStorage contents
 
 #### File Structure
 ```
@@ -207,7 +207,7 @@ src/
 ### Browser Requirements
 - JavaScript enabled (required)
 - Modern ES2022 support (required)
-- sessionStorage API (required)
+- localStorage API (required)
 - No additional plugins or extensions needed
 
 This quickstart guide ensures successful setup and usage while following the constitutional principles of simplicity and browser-first architecture.

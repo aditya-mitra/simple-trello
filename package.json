@@ -1,0 +1,19 @@
+{
+  "name": "simple-trello",
+  "version": "1.0.0",
+  "description": "Browser-based Trello boards display page",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview"
+  },
+  "keywords": ["trello", "boards", "typescript", "vite"],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "@types/node": "^24.5.2",
+    "typescript": "^5.9.2",
+    "vite": "^7.1.7"
+  }
+}

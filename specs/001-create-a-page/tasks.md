@@ -41,46 +41,46 @@
 - Paths shown below follow single project structure from plan.md
 
 ## Phase 3.1: Setup
-- [ ] T001 Initialize Vite project with TypeScript template using `npm create vite@latest trello-boards-display -- --template vanilla-ts`
-- [ ] T002 Configure Vite settings in vite.config.ts for file:// protocol support with base: './' and browser targets
-- [ ] T003 Update TypeScript configuration in tsconfig.json for browser-native compilation with isolatedModules: true
-- [ ] T004 Create project directory structure: src/api/, src/ui/, src/types/, manual-testing/scenarios/
+- [x] T001 Initialize Vite project with TypeScript template using `npm create vite@latest trello-boards-display -- --template vanilla-ts`
+- [x] T002 Configure Vite settings in vite.config.ts for file:// protocol support with base: './' and browser targets
+- [x] T003 Update TypeScript configuration in tsconfig.json for browser-native compilation with isolatedModules: true
+- [x] T004 Create project directory structure: src/api/, src/ui/, src/types/, manual-testing/scenarios/
 
 ## Phase 3.2: Type Definitions and Data Models
-- [ ] T005 [P] Create Board interface in src/types/trello.ts with id, name, url, desc, closed properties and validation rules
-- [ ] T006 [P] Create ApiCredentials interface in src/types/auth.ts with apiKey, token, isValid, lastValidated properties
-- [ ] T007 [P] Create AppState interface in src/types/state.ts with credentials, boards, loading, error, lastRefresh properties
+- [x] T005 [P] Create Board interface in src/types/trello.ts with id, name, url, desc, closed properties and validation rules
+- [x] T006 [P] Create ApiCredentials interface in src/types/auth.ts with apiKey, token, isValid, lastValidated properties
+- [x] T007 [P] Create AppState interface in src/types/state.ts with credentials, boards, loading, error, lastRefresh properties
 
 ## Phase 3.3: Core API Integration
-- [ ] T008 Create Trello API service in src/api/trello.ts with fetchBoards function implementing GET /1/members/me/boards
-- [ ] T009 Add request logging functionality in src/api/logger.ts per constitutional requirement with timestamp, method, URL, status, responseTime
-- [ ] T010 Add error handling in src/api/error-handler.ts with popup dialogs for 401, 429, 403, 500, and network errors
-- [ ] T011 Add credential validation in src/api/auth-validator.ts with 32-char hex apiKey and 64-char hex token validation
+- [x] T008 Create Trello API service in src/api/trello.ts with fetchBoards function implementing GET /1/members/me/boards
+- [x] T009 Add request logging functionality in src/api/logger.ts per constitutional requirement with timestamp, method, URL, status, responseTime
+- [x] T010 Add error handling in src/api/error-handler.ts with popup dialogs for 401, 429, 403, 500, and network errors
+- [x] T011 Add credential validation in src/api/auth-validator.ts with 32-char hex apiKey and 64-char hex token validation
 
 ## Phase 3.4: UI Components and State Management
-- [ ] T012 [P] Create credentials input form in src/ui/credentials-form.ts for API key and token entry at page top
-- [ ] T013 [P] Create boards list component in src/ui/boards-list.ts for simple vertical list display with click navigation
-- [ ] T014 [P] Create error popup component in src/ui/error-popup.ts for authentication failure messages per clarifications
-- [ ] T015 Create application state manager in src/ui/app-state.ts for managing credentials, boards, loading, and error states
-- [ ] T016 Create main application entry point in src/main.ts integrating all components with sessionStorage persistence
+- [x] T012 [P] Create credentials input form in src/ui/credentials-form.ts for API key and token entry at page top
+- [x] T013 [P] Create boards list component in src/ui/boards-list.ts for simple vertical list display with click navigation
+- [x] T014 [P] Create error popup component in src/ui/error-popup.ts for authentication failure messages per clarifications
+- [x] T015 Create application state manager in src/ui/app-state.ts for managing credentials, boards, loading, and error states
+- [x] T016 Create main application entry point in src/main.ts integrating all components with sessionStorage persistence
 
 ## Phase 3.5: Storage and Persistence
-- [ ] T017 Implement credential persistence in src/api/storage.ts using sessionStorage with security constraints (no logging, clear on errors)
-- [ ] T018 Add automatic credential loading on application startup in src/main.ts with validation and error handling
+- [x] T017 Implement credential persistence in src/api/storage.ts using sessionStorage with security constraints (no logging, clear on errors)
+- [x] T018 Add automatic credential loading on application startup in src/main.ts with validation and error handling
 
 ## Phase 3.6: Manual Validation Scripts
-- [ ] T019 [P] Create API validation script in manual-testing/scenarios/api-validation.md with curl commands for /1/members/me/boards endpoint testing
-- [ ] T020 [P] Create authentication validation script in manual-testing/scenarios/auth-validation.md for testing valid/invalid credential scenarios
-- [ ] T021 [P] Create UI validation script in manual-testing/scenarios/ui-validation.md for testing input forms, board display, and error popups
-- [ ] T022 [P] Create end-to-end validation script in manual-testing/scenarios/e2e-validation.md following quickstart.md test scenarios
+- [x] T019 [P] Create API validation script in manual-testing/scenarios/api-validation.md with curl commands for /1/members/me/boards endpoint testing
+- [x] T020 [P] Create authentication validation script in manual-testing/scenarios/auth-validation.md for testing valid/invalid credential scenarios
+- [x] T021 [P] Create UI validation script in manual-testing/scenarios/ui-validation.md for testing input forms, board display, and error popups
+- [x] T022 [P] Create end-to-end validation script in manual-testing/scenarios/e2e-validation.md following quickstart.md test scenarios
 
 ## Phase 3.7: Integration and Polish
-- [ ] T023 Integrate all components in index.html with proper HTML structure for credentials form and boards list display
-- [ ] T024 Add basic CSS styling in src/styles/main.css for simple vertical list layout per clarifications (board names only)
-- [ ] T025 Implement page refresh functionality for manual board data refresh per constitutional requirement
-- [ ] T026 Add console logging for all API requests per constitutional requirement (no sensitive data logging)
-- [ ] T027 Test production build with `npm run build` and verify file:// protocol compatibility
-- [ ] T028 Create deployment documentation in manual-testing/scenarios/deployment-validation.md for static hosting and local file usage
+- [x] T023 Integrate all components in index.html with proper HTML structure for credentials form and boards list display
+- [x] T024 Add basic CSS styling in src/styles/main.css for simple vertical list layout per clarifications (board names only)
+- [x] T025 Implement page refresh functionality for manual board data refresh per constitutional requirement
+- [x] T026 Add console logging for all API requests per constitutional requirement (no sensitive data logging)
+- [x] T027 Test production build with `npm run build` and verify file:// protocol compatibility
+- [x] T028 Create deployment documentation in manual-testing/scenarios/deployment-validation.md for static hosting and local file usage
 
 ## Dependencies
 - Setup tasks (T001-T004) must complete before any development tasks

@@ -58,6 +58,11 @@ When creating this spec from a user prompt:
 - Q: Where should users enter their Trello API key and token on the page? → A: At the top of the page before any boards are shown
 - Q: What should happen when a user enters invalid API credentials? → A: Show error in a popup/alert dialog
 - Q: How should the boards be visually organized on the page? → A: Simple vertical list with board names only
+- Q: When input validation fails (like invalid API credentials), how should the error message be positioned relative to the input field with red border? → A: Error text appears directly below the input field
+- Q: What specific validation should trigger a red border and error message for the API key and token input fields? → A: Invalid format (non-alphanumeric characters)
+- Q: When should the format validation occur for the API key and token inputs? → A: On blur (when user leaves the input field)
+- Q: What should happen to the red border and error message when the user corrects the invalid input? → A: Remove only on next blur event if input is valid
+- Q: What specific error message text should be displayed for invalid format validation? → A: the exact error and its resolution
 
 ---
 
@@ -71,6 +76,8 @@ As a user, I want to view all my Trello boards in a single page so that I can qu
 2. **Given** I am viewing the boards list, **When** I click on a board, **Then** I should be able to navigate to the Trello web interface for that board (using the board's URL from the API response)
 3. **Given** I have no boards in my Trello account, **When** I enter valid credentials, **Then** I should see a message indicating no boards are available
 4. **Given** I access the page initially, **When** no credentials are entered, **Then** I should see input fields for API key and token at the top with no boards displayed
+5. **Given** I enter API credentials with invalid format (non-alphanumeric characters), **When** I leave the input field (blur event), **Then** I should see a red border on the input field with error text displayed directly below the field
+6. **Given** I have a field with validation error (red border and error text), **When** I correct the input to valid format and leave the field again, **Then** the red border and error text should be removed
 
 ### Edge Cases
 - What happens when the Trello API is unavailable or returns an error?
@@ -87,6 +94,10 @@ As a user, I want to view all my Trello boards in a single page so that I can qu
 - **FR-004**: System MUST provide visual feedback when loading board data
 - **FR-005**: System MUST handle API errors gracefully and show appropriate error messages
 - **FR-011**: System MUST show error popup/alert dialog when invalid API credentials are provided
+- **FR-012**: System MUST display input validation errors directly below the input field with red border, showing specific error text
+- **FR-013**: System MUST validate API key and token format (alphanumeric characters only) on blur and show red border with error text for invalid format
+- **FR-014**: System MUST remove red border and error text only on next blur event when previously invalid input becomes valid
+- **FR-015**: System MUST display specific error messages that describe the exact validation error and how to resolve it (e.g., "Invalid characters found. Use only letters and numbers.")
 - **FR-006**: System MUST provide input fields for API Key and Token at the top of the page before displaying any boards
 - **FR-010**: System MUST authenticate with Trello API using the user-provided API Key and Token credentials
 - **FR-007**: Users MUST be able to click on boards to navigate to the board's Trello web interface using the URL provided in the API response

@@ -54,15 +54,16 @@ interface ApiCredentials {
 ```
 
 **Validation Rules**:
-- `apiKey` must be non-empty 32-character hex string
-- `token` must be non-empty 64-character hex string
-- Both values required for any API operations
+- `apiKey` must contain only alphanumeric characters (per FR-013)
+- `token` must contain only alphanumeric characters (per FR-013)
+- Validation occurs on blur events only (per clarifications)
+- Both fields required for any API operations
 - Credentials considered invalid after 401 response from API
 
-**Security Constraints**:
-- Stored in sessionStorage only (cleared on tab close)
-- Never logged in console or error messages
-- Cleared immediately on authentication errors
+**Storage Constraints**:
+- Stored in localStorage for persistence (per technical context)
+- Error messages display exact validation error and resolution (per FR-015)
+- Red border and error text removed only on next blur with valid input (per FR-014)
 
 ### AppState
 Manages overall application state and user interactions.
@@ -107,11 +108,11 @@ interface AppState {
 
 ## Persistence Strategy
 
-### Session Storage
-- API credentials stored as encrypted JSON in sessionStorage
+### Local Storage
+- API credentials stored in localStorage for persistence across sessions
 - No board data persistence (fresh load on each session)
 - Error states cleared on page refresh
-- All data cleared when tab/browser closed
+- Credentials persist until explicitly cleared or browser storage cleared
 
 ### Memory Storage
 - Active board list maintained in memory during session
@@ -145,7 +146,7 @@ interface AppState {
 
 ### Browser Compatibility
 - Uses modern TypeScript interfaces (ES2020+ target)
-- sessionStorage support required (available in all target browsers)
+- localStorage support required (available in all target browsers)
 - No polyfills needed for target browser versions
 
 This data model provides the foundation for implementing the simple vertical board list display while maintaining type safety and following constitutional requirements for browser-first architecture.

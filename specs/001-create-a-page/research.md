@@ -37,16 +37,16 @@ Research findings for implementing a browser-based Trello boards display page us
 
 ### Authentication & Security
 
-**Decision**: sessionStorage for token persistence with HTTPS requirement
+**Decision**: localStorage for token persistence per technical context requirements
 
 **Rationale**:
-- sessionStorage clears on tab close, reducing token exposure window
-- localStorage vulnerable to XSS attacks for sensitive tokens
-- Aligns with browser-first security best practices
-- Sufficient for proof-of-concept single-session usage
+- Technical context specifies "Browser localStorage (for API credentials persistence)"
+- Provides convenient persistence across browser sessions for proof-of-concept usage
+- Simple key-value storage sufficient for API key/token pairs
+- Aligns with constitutional browser-native storage requirements
 
 **Alternatives considered**:
-- localStorage (security vulnerability to XSS)
+- sessionStorage (rejected due to session-only persistence limiting user convenience)
 - In-memory only (poor user experience with frequent re-auth)
 - No token storage (forces re-authentication on every page load)
 
