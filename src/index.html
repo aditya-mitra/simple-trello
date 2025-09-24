@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple Trello Todo List</title>
+    <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+    <div id="app">
+        <!-- Authentication Section -->
+        <div id="auth-section" class="section">
+            <h1>Simple Trello Todo List</h1>
+            <div class="auth-form">
+                <h2>Connect to Trello</h2>
+                <p>Please enter your Trello API credentials to get started.</p>
+                <div class="form-group">
+                    <label for="api-key">API Key:</label>
+                    <input type="text" id="api-key" placeholder="Enter your Trello API key">
+                    <small>Get your API key from <a href="https://trello.com/app-key" target="_blank">https://trello.com/app-key</a></small>
+                </div>
+                <div class="form-group">
+                    <label for="token">Token:</label>
+                    <input type="text" id="token" placeholder="Enter your Trello token">
+                    <small>Generate a token from the API key page</small>
+                </div>
+                <button id="connect-btn" class="btn-primary">Connect to Trello</button>
+            </div>
+        </div>
+
+        <!-- Main Application Section -->
+        <div id="main-section" class="section hidden">
+            <header class="app-header">
+                <h1>Simple Trello Todo List</h1>
+                <div class="header-controls">
+                    <button id="refresh-btn" class="btn-secondary">Refresh</button>
+                    <button id="disconnect-btn" class="btn-secondary">Disconnect</button>
+                </div>
+            </header>
+
+            <!-- Board Selection Section -->
+            <div id="board-selector-section" class="content-section">
+                <h2>Select Board</h2>
+                <div class="board-selector">
+                    <select id="board-select">
+                        <option value="">Choose a board...</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Todo List Section -->
+            <div id="todo-list-section" class="content-section hidden">
+                <div class="todo-list-header">
+                    <h2 id="current-board-name">Board Tasks</h2>
+                    <div class="task-count">
+                        <span id="task-count">0 tasks</span>
+                    </div>
+                </div>
+
+                <div id="todo-list-container">
+                    <!-- Loading state -->
+                    <div id="loading-state" class="state-message">
+                        <div class="spinner"></div>
+                        <p>Loading tasks...</p>
+                    </div>
+
+                    <!-- Empty state -->
+                    <div id="empty-state" class="state-message hidden">
+                        <p>No tasks found</p>
+                        <small>This board doesn't have any cards yet.</small>
+                    </div>
+
+                    <!-- Todo list groups -->
+                    <div id="todo-groups" class="hidden">
+                        <!-- Dynamic content will be inserted here -->
+                    </div>
+
+                    <!-- Load more section -->
+                    <div id="load-more-section" class="hidden">
+                        <button id="load-more-btn" class="btn-secondary">Load More Tasks</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Error Display Section -->
+        <div id="error-section" class="section hidden">
+            <div class="error-message">
+                <h2>Oops! Something went wrong</h2>
+                <p id="error-text">An error occurred</p>
+                <div class="error-actions">
+                    <button id="retry-btn" class="btn-primary">Try Again</button>
+                    <button id="clear-error-btn" class="btn-secondary">Dismiss</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Load main application script -->
+    <script type="module" src="./main.js"></script>
+</body>
+</html>

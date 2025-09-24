@@ -1,190 +1,474 @@
-import { CredentialsForm } from './ui/credentials-form.js';
-import { BoardsList } from './ui/boards-list.js';
-import { appState } from './ui/app-state.js';
-import { showErrorPopup } from './ui/error-popup.js';
-import { loadCredentialsFromStorage, saveCredentialsToStorage, clearStoredCredentials } from './api/storage.js';
-import { logEvent } from './api/logger.js';
-import './styles/main.css';
+import { TrelloApiClient } from './services/trello-api-client.js';
+import { StorageService } from './services/storage-service.js';
+import { TodoListComponent } from './components/todo-list.js';
+import { BoardSelectorComponent } from './components/board-selector.js';
+import { ErrorHandlerComponent } from './components/error-handler.js';
+import { BoardSelection } from './models/board-selection.js';
+import { TodoItem } from './models/todo-item.js';
 
 /**
- * Main application entry point
- * Integrates all components with sessionStorage persistence
+ * Application state interface
  */
-class TrelloBoardsApp {
-  private credentialsForm: CredentialsForm;
-  private boardsList: BoardsList;
-  private refreshButton: HTMLButtonElement;
-
-  constructor() {
-    this.credentialsForm = new CredentialsForm('credentials-form');
-    this.boardsList = new BoardsList('boards-list');
-    this.refreshButton = this.createRefreshButton();
-
-    this.init();
-    logEvent('TrelloBoardsApp initialized');
-  }
-
-  private async init(): Promise<void> {
-    // Set up event handlers
-    this.credentialsForm.onSubmit(async (credentials) => {
-      await appState.setCredentials(credentials);
-    });
-
-    // Subscribe to state changes
-    appState.subscribe((state) => {
-      this.handleStateChange(state);
-    });
-
-    // Try to load stored credentials
-    await this.loadStoredCredentials();
-
-    // Add refresh button to the page
-    this.addRefreshButton();
-
-    logEvent('Application initialization complete');
-  }
-
-  private async loadStoredCredentials(): Promise<void> {
-    try {
-      const storedCredentials = loadCredentialsFromStorage();
-
-      if (storedCredentials) {
-        // Check if credentials need revalidation
-        if (appState.needsCredentialRevalidation()) {
-          logEvent('Stored credentials need revalidation');
-          // Pre-fill form but don't auto-submit
-          this.credentialsForm.setCredentials(storedCredentials);
-        } else {
-          // Auto-load with valid stored credentials
-          logEvent('Loading stored credentials');
-          this.credentialsForm.setCredentials(storedCredentials);
-          await appState.setCredentials(storedCredentials);
-        }
-      } else {
-        logEvent('No stored credentials found');
-      }
-    } catch (error) {
-      logEvent('Error loading stored credentials', { error: error instanceof Error ? error.message : 'Unknown error' });
-      // Clear invalid stored data
-      clearStoredCredentials();
-    }
-  }
-
-  private handleStateChange(state: ReturnType<typeof appState.getState>): void {
-    // Update loading states
-    this.credentialsForm.setLoading(state.loading);
-    this.boardsList.setLoading(state.loading);
-
-    // Update refresh button
-    this.refreshButton.disabled = state.loading || !state.credentials;
-    this.refreshButton.textContent = state.loading ? 'Loading...' : 'Refresh Boards';
-
-    // Handle credentials changes
-    if (state.credentials) {
-      saveCredentialsToStorage(state.credentials);
-    } else {
-      clearStoredCredentials();
-    }
-
-    // Handle boards data
-    if (state.boards.length > 0) {
-      this.boardsList.setBoards(state.boards);
-      this.showRefreshButton();
-    } else if (!state.loading && state.credentials) {
-      this.boardsList.showEmptyState();
-      this.showRefreshButton();
-    } else if (!state.credentials) {
-      this.boardsList.clear();
-      this.hideRefreshButton();
-    }
-
-    // Handle errors
-    if (state.error) {
-      showErrorPopup(state.error);
-
-      // Clear credentials on authentication errors
-      if (state.error.includes('credentials') || state.error.includes('Unauthorized')) {
-        this.credentialsForm.clear();
-      }
-    }
-
-    // Update page title with boards count
-    if (state.boards.length > 0) {
-      document.title = `Trello Boards (${state.boards.length}) - Display`;
-    } else {
-      document.title = 'Trello Boards Display';
-    }
-
-    logEvent('UI updated from state change', {
-      hasCredentials: !!state.credentials,
-      boardsCount: state.boards.length,
-      loading: state.loading,
-      hasError: !!state.error
-    });
-  }
-
-  private createRefreshButton(): HTMLButtonElement {
-    const button = document.createElement('button');
-    button.textContent = 'Refresh Boards';
-    button.className = 'refresh-button';
-    button.addEventListener('click', async () => {
-      await appState.refreshBoards();
-    });
-    return button;
-  }
-
-  private addRefreshButton(): void {
-    const boardsContainer = document.getElementById('boards-list');
-    if (boardsContainer) {
-      const refreshContainer = document.createElement('div');
-      refreshContainer.className = 'refresh-container';
-      refreshContainer.appendChild(this.refreshButton);
-
-      // Insert before boards list
-      boardsContainer.insertBefore(refreshContainer, boardsContainer.firstChild);
-    }
-  }
-
-  private showRefreshButton(): void {
-    this.refreshButton.style.display = 'inline-block';
-  }
-
-  private hideRefreshButton(): void {
-    this.refreshButton.style.display = 'none';
-  }
+interface AppState {
+  board: BoardSelection | null;
+  tasks: TodoItem[];
+  loading: boolean;
+  error: string | null;
+  hasMore: boolean;
+  loadedCount: number;
 }
 
 /**
- * Initialize application when DOM is loaded
+ * Main application class
  */
-document.addEventListener('DOMContentLoaded', () => {
-  try {
-    new TrelloBoardsApp();
-  } catch (error) {
-    console.error('Failed to initialize Trello Boards App:', error);
-    showErrorPopup('Failed to initialize application. Please refresh the page.');
+class SimpleTrelloApp {
+  private apiClient: TrelloApiClient | null = null;
+  private storageService: StorageService;
+  private todoListComponent: TodoListComponent;
+  private boardSelectorComponent: BoardSelectorComponent;
+  private errorHandlerComponent: ErrorHandlerComponent;
+
+  private state: AppState = {
+    board: null,
+    tasks: [],
+    loading: false,
+    error: null,
+    hasMore: false,
+    loadedCount: 0
+  };
+
+  private elements = {
+    authSection: document.getElementById('auth-section')!,
+    mainSection: document.getElementById('main-section')!,
+    errorSection: document.getElementById('error-section')!,
+    apiKeyInput: document.getElementById('api-key') as HTMLInputElement,
+    tokenInput: document.getElementById('token') as HTMLInputElement,
+    connectBtn: document.getElementById('connect-btn')!,
+    refreshBtn: document.getElementById('refresh-btn')!,
+    disconnectBtn: document.getElementById('disconnect-btn')!,
+    todoListSection: document.getElementById('todo-list-section')!,
+    currentBoardName: document.getElementById('current-board-name')!,
+    taskCount: document.getElementById('task-count')!
+  };
+
+  constructor() {
+    this.storageService = new StorageService();
+    this.todoListComponent = new TodoListComponent();
+    this.boardSelectorComponent = new BoardSelectorComponent();
+    this.errorHandlerComponent = new ErrorHandlerComponent();
+
+    this.initializeApp();
+    this.setupEventListeners();
   }
-});
 
-// Handle application errors globally
-window.addEventListener('error', (event) => {
-  logEvent('Global error caught', {
-    message: event.message,
-    filename: event.filename,
-    lineno: event.lineno
-  });
+  /**
+   * Initialize the application
+   */
+  private async initializeApp(): Promise<void> {
+    try {
+      // Check if user is already authenticated
+      if (this.storageService.hasApiCredentials()) {
+        await this.authenticateWithStoredCredentials();
+      } else {
+        this.showAuthSection();
+      }
+    } catch (error) {
+      this.handleError(error as Error);
+    }
+  }
 
-  showErrorPopup('An unexpected error occurred. Please refresh the page.');
-});
+  /**
+   * Set up event listeners
+   */
+  private setupEventListeners(): void {
+    // Authentication
+    this.elements.connectBtn.addEventListener('click', () => this.handleConnect());
+    this.elements.apiKeyInput.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') this.handleConnect();
+    });
+    this.elements.tokenInput.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') this.handleConnect();
+    });
 
-// Handle unhandled promise rejections
-window.addEventListener('unhandledrejection', (event) => {
-  logEvent('Unhandled promise rejection', {
-    reason: event.reason instanceof Error ? event.reason.message : 'Unknown reason'
-  });
+    // Main app controls
+    this.elements.refreshBtn.addEventListener('click', () => this.refreshTasks());
+    this.elements.disconnectBtn.addEventListener('click', () => this.handleDisconnect());
 
-  showErrorPopup('An unexpected error occurred. Please try again.');
+    // Component event listeners
+    this.setupComponentEventListeners();
+  }
 
-  // Prevent the default handling (which logs to console)
-  event.preventDefault();
+  /**
+   * Set up component event listeners
+   */
+  private setupComponentEventListeners(): void {
+    // Board selector events
+    this.boardSelectorComponent.onBoardSelected = (board: BoardSelection) => {
+      this.handleBoardSelection(board);
+    };
+
+    // Todo list events
+    this.todoListComponent.onTaskToggle = (taskId: string, completed: boolean) => {
+      this.handleTaskToggle(taskId, completed);
+    };
+
+    this.todoListComponent.onLoadMore = () => {
+      this.loadMoreTasks();
+    };
+
+    // Error handler events
+    this.errorHandlerComponent.onRetry = () => {
+      this.retryLastOperation();
+    };
+
+    this.errorHandlerComponent.onDismiss = () => {
+      this.state.error = null;
+    };
+  }
+
+  /**
+   * Authenticate using stored credentials
+   */
+  private async authenticateWithStoredCredentials(): Promise<void> {
+    const credentials = this.storageService.getApiCredentials();
+    if (!credentials.apiKey || !credentials.token) {
+      this.showAuthSection();
+      return;
+    }
+
+    await this.createApiClient(credentials.apiKey, credentials.token);
+    await this.showMainSection();
+  }
+
+  /**
+   * Handle connect button click
+   */
+  private async handleConnect(): Promise<void> {
+    const apiKey = this.elements.apiKeyInput.value.trim();
+    const token = this.elements.tokenInput.value.trim();
+
+    if (!apiKey || !token) {
+      this.showError(new Error('Please enter both API key and token'));
+      return;
+    }
+
+    try {
+      this.setLoading(true);
+      await this.createApiClient(apiKey, token);
+      this.storageService.setApiCredentials(apiKey, token);
+      await this.showMainSection();
+    } catch (error) {
+      this.handleError(error as Error);
+    } finally {
+      this.setLoading(false);
+    }
+  }
+
+  /**
+   * Create API client and validate credentials
+   */
+  private async createApiClient(apiKey: string, token: string): Promise<void> {
+    this.apiClient = new TrelloApiClient({
+      baseUrl: 'https://api.trello.com',
+      apiKey,
+      token
+    });
+
+    // Test the connection by fetching boards
+    await this.apiClient.getUserBoards();
+  }
+
+  /**
+   * Show main application section
+   */
+  private async showMainSection(): Promise<void> {
+    this.hideAllSections();
+    this.elements.mainSection.classList.remove('hidden');
+
+    // Load boards into selector
+    await this.loadBoards();
+
+    // Check if there's a previously selected board
+    const selectedBoard = this.storageService.getSelectedBoard();
+    if (selectedBoard) {
+      this.boardSelectorComponent.setSelectedBoard(selectedBoard);
+      await this.handleBoardSelection(selectedBoard, false);
+    }
+  }
+
+  /**
+   * Load boards into the board selector
+   */
+  private async loadBoards(): Promise<void> {
+    try {
+      if (!this.apiClient) return;
+
+      this.setLoading(true);
+      const boards = await this.apiClient.getUserBoards();
+      this.boardSelectorComponent.setBoards(boards);
+    } catch (error) {
+      this.handleError(error as Error);
+    } finally {
+      this.setLoading(false);
+    }
+  }
+
+  /**
+   * Handle board selection
+   */
+  private async handleBoardSelection(board: BoardSelection, saveSelection = true): Promise<void> {
+    try {
+      this.state.board = board;
+
+      if (saveSelection) {
+        this.storageService.setSelectedBoard(board);
+      }
+
+      this.elements.currentBoardName.textContent = `${board.boardName} Tasks`;
+      this.elements.todoListSection.classList.remove('hidden');
+
+      await this.loadTasks();
+    } catch (error) {
+      this.handleError(error as Error);
+    }
+  }
+
+  /**
+   * Load tasks for the selected board
+   */
+  private async loadTasks(loadMore = false): Promise<void> {
+    try {
+      if (!this.apiClient || !this.state.board) return;
+
+      this.setLoading(true);
+
+      const limit = 50;
+      const tasks = await this.apiClient.getBoardCards(this.state.board.boardId, limit);
+
+      if (loadMore) {
+        this.state.tasks.push(...tasks);
+      } else {
+        this.state.tasks = tasks;
+        this.state.loadedCount = 0;
+      }
+
+      this.state.loadedCount = this.state.tasks.length;
+      this.state.hasMore = tasks.length === limit;
+
+      // Cache tasks
+      this.storageService.setCachedTasks(this.state.tasks);
+
+      // Validate tasks before updating UI
+      const validTasks = this.state.tasks.filter(task =>
+        task &&
+        task.id &&
+        task.name &&
+        task.status !== undefined
+      );
+
+      if (validTasks.length !== this.state.tasks.length) {
+        console.warn(`Filtered out ${this.state.tasks.length - validTasks.length} invalid tasks`);
+      }
+
+      // Update UI
+      this.todoListComponent.setTasks(validTasks);
+      this.todoListComponent.setHasMore(this.state.hasMore);
+      this.updateTaskCount();
+
+    } catch (error) {
+      this.handleError(error as Error);
+
+      // Try to load cached data on error
+      if (!loadMore) {
+        this.loadCachedTasks();
+      }
+    } finally {
+      this.setLoading(false);
+    }
+  }
+
+  /**
+   * Load more tasks
+   */
+  private async loadMoreTasks(): Promise<void> {
+    await this.loadTasks(true);
+  }
+
+  /**
+   * Load cached tasks from storage
+   */
+  private loadCachedTasks(): void {
+    const cachedTasks = this.storageService.getCachedTasks();
+    if (cachedTasks.length > 0) {
+      this.state.tasks = cachedTasks;
+      this.todoListComponent.setTasks(this.state.tasks);
+      this.updateTaskCount();
+
+      // Show a notice about cached data
+      console.log('Loaded cached tasks due to network error');
+    }
+  }
+
+  /**
+   * Handle task completion toggle
+   */
+  private async handleTaskToggle(taskId: string, completed: boolean): Promise<void> {
+    try {
+      if (!this.apiClient || !this.state.board) return;
+
+      // Find the task
+      const task = this.state.tasks.find(t => t.id === taskId);
+      if (!task) return;
+
+      // Get board lists to find appropriate list for completion state
+      const lists = await this.apiClient.getBoardLists(this.state.board.boardId);
+
+      let targetListId: string;
+      if (completed) {
+        // Find a "done" list
+        const doneList = lists.find(list => list.isCompleted);
+        targetListId = doneList?.listId || lists[lists.length - 1].listId;
+      } else {
+        // Find a "to do" list
+        const todoList = lists.find(list => !list.isCompleted);
+        targetListId = todoList?.listId || lists[0].listId;
+      }
+
+      // Update the task via API
+      const updatedTask = await this.apiClient.updateCardList(taskId, targetListId);
+      updatedTask.boardId = this.state.board.boardId;
+
+      // Update local state
+      const taskIndex = this.state.tasks.findIndex(t => t.id === taskId);
+      if (taskIndex !== -1) {
+        this.state.tasks[taskIndex] = updatedTask;
+
+        // Update cache
+        this.storageService.setCachedTasks(this.state.tasks);
+
+        // Update UI
+        this.todoListComponent.setTasks(this.state.tasks);
+      }
+
+    } catch (error) {
+      this.handleError(error as Error);
+
+      // Revert the UI change on error
+      this.todoListComponent.setTasks(this.state.tasks);
+    }
+  }
+
+  /**
+   * Refresh tasks
+   */
+  private async refreshTasks(): Promise<void> {
+    if (this.state.board) {
+      await this.loadTasks();
+    }
+  }
+
+  /**
+   * Handle disconnect
+   */
+  private handleDisconnect(): void {
+    this.storageService.clearAll();
+    this.apiClient = null;
+    this.state = {
+      board: null,
+      tasks: [],
+      loading: false,
+      error: null,
+      hasMore: false,
+      loadedCount: 0
+    };
+    this.showAuthSection();
+  }
+
+  /**
+   * Show authentication section
+   */
+  private showAuthSection(): void {
+    this.hideAllSections();
+    this.elements.authSection.classList.remove('hidden');
+    this.elements.apiKeyInput.value = '';
+    this.elements.tokenInput.value = '';
+    this.elements.apiKeyInput.focus();
+  }
+
+  /**
+   * Hide all main sections
+   */
+  private hideAllSections(): void {
+    this.elements.authSection.classList.add('hidden');
+    this.elements.mainSection.classList.add('hidden');
+    this.elements.errorSection.classList.add('hidden');
+  }
+
+  /**
+   * Set loading state
+   */
+  private setLoading(loading: boolean): void {
+    this.state.loading = loading;
+    (this.elements.connectBtn as HTMLButtonElement).disabled = loading;
+    (this.elements.refreshBtn as HTMLButtonElement).disabled = loading;
+
+    if (loading) {
+      this.elements.connectBtn.textContent = 'Connecting...';
+    } else {
+      this.elements.connectBtn.textContent = 'Connect to Trello';
+    }
+  }
+
+  /**
+   * Update task count display
+   */
+  private updateTaskCount(): void {
+    const count = this.state.tasks.length;
+    const completedCount = this.state.tasks.filter(t => t.completed).length;
+    this.elements.taskCount.textContent =
+      `${count} tasks (${completedCount} completed)`;
+  }
+
+  /**
+   * Handle error
+   */
+  private handleError(error: Error): void {
+    this.showError(error);
+  }
+
+  /**
+   * Show error
+   */
+  private showError(error: Error): void {
+    this.state.error = error.message;
+    this.errorHandlerComponent.showError(error);
+  }
+
+  /**
+   * Clear error
+   */
+  private clearError(): void {
+    this.state.error = null;
+    this.errorHandlerComponent.hideError();
+  }
+
+  /**
+   * Retry last operation (placeholder)
+   */
+  private retryLastOperation(): void {
+    this.clearError();
+
+    if (!this.apiClient) {
+      this.handleConnect();
+    } else if (!this.state.board) {
+      this.loadBoards();
+    } else {
+      this.refreshTasks();
+    }
+  }
+}
+
+// Initialize the application when DOM is loaded
+document.addEventListener('DOMContentLoaded', () => {
+  new SimpleTrelloApp();
 });
